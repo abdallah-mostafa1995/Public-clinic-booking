@@ -159,7 +159,7 @@ function namePvHtml(s,need,esc0){ var P=nameParts(s); if(!P.length) return ''; v
   return '<span class="npv'+(ok?' ok':' bad')+'">'+P.map(e).join(' <i>│</i> ')+' ← <b>'+n+' '+(P.length>2&&P.length<11?'أسماء':'اسم')+(need? (P.length<need? ' — ناقص '+(need-P.length===1?'اسم':(need-P.length)+' أسماء')+' ❌' : P.length>need? ' — زيادة ❌' : ' ✅') : '')+'</b></span>'; }
 
 (function(){
-var S_DEFAULT='AKfycbyoCuKbjtHoAKVxi4XJuR1I1AfkcoKxu__xQieqBGIHLPV9SQubGaWDNzir0eSENFC0Aw';
+var S_DEFAULT='';
 var qs=location.search.match(/[?&]s=([A-Za-z0-9_-]{20,})/), S=qs?qs[1]:(S_DEFAULT||localStorage.getItem('desks')||'');
 if(qs) try{ localStorage.setItem('desks',S); }catch(e){}
 var EXEC=S? 'https://script.google.com/macros/s/'+S+'/exec' : '';
