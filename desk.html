@@ -505,7 +505,7 @@ function drawSet(){
       return '<div class="sw" style="flex-wrap:wrap"><span class="grow"><b>'+esc(d.name)+'</b><br><span class="meta">'+(d.todayT?'معاده '+hm(d.todayT):'من غير معاد')+(d.arr?' · وصل '+hm(d.arr):'')+'</span></span>'+
         '<span class="row" style="gap:6px;width:100%;margin:6px 0 2px"><span class="meta">معاد النهاردة</span><input type="time" dir="ltr" style="width:120px" id="tt'+esc(d.id)+'" value="'+esc(String(d.todayT||'').slice(0,5))+'"><button class="btn sm" data-tsave="'+esc(d.id)+'">حفظ</button></span>'+
         (dcf?'<label class="row meta" style="gap:6px">مؤكَّد للأونلاين <span class="tg"><input type="checkbox" data-conf="'+esc(d.id)+'"'+(d.conf?' checked':'')+'><span></span></span></label>':'')+
-        '<label class="row meta" style="gap:6px">معتذر <span class="tg"><input type="checkbox" data-sorry="'+esc(d.id)+'"'+(d.sorry?' checked':'')+'><span></span></span></label>'+((d.arr||d.sorry)?'':'<button class="btn sm ghost" style="margin-inline-start:auto" data-toff="'+esc(d.id)+'">🗑 شيل من النهارده</button>')+'</div>'; }).join('')+(RMD.length?'<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><b>🗑 اتشالوا من النهارده</b>'+RMD.map(function(d){ return '<div class="sw" style="opacity:.75"><span class="grow">'+esc(d.name)+' <span class="meta">— مش ظاهر في صفحة الحجز ولا الصورة النهارده</span></span><button class="btn sm" data-tback="'+esc(d.id)+'">↩ رجّعه</button></div>'; }).join('')+'</div>':'')+
+        '<label class="row meta" style="gap:6px">معتذر <span class="tg"><input type="checkbox" data-sorry="'+esc(d.id)+'"'+(d.sorry?' checked':'')+'><span></span></span></label>'+((d.arr||d.sorry)?'':'<button class="btn sm ghost" style="margin-inline-start:auto" data-toff="'+esc(d.id)+'">🗑 شيل من النهارده</button>')+(d.sorry?'<button class="btn sm ghost" style="margin-inline-start:auto" data-smsg="'+esc(d.id)+'">✏️ جملة الاعتذار</button>':'')+'</div>'+(d.sorry?'<div class="meta" style="color:#c0392b;margin:-4px 0 6px">بيظهر للناس: «'+esc(d.smsg||'اعتذر النهاردة')+'»</div>':''); }).join('')+(RMD.length?'<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><b>🗑 اتشالوا من النهارده</b>'+RMD.map(function(d){ return '<div class="sw" style="opacity:.75"><span class="grow">'+esc(d.name)+' <span class="meta">— مش ظاهر في صفحة الحجز ولا الصورة النهارده</span></span><button class="btn sm" data-tback="'+esc(d.id)+'">↩ رجّعه</button></div>'; }).join('')+'</div>':'')+
     (TD.length?'':'<div class="empty">'+(ST.docs.length?'مفيش دكاترة في جدول النهاردة':'لسه مفيش دكاترة وصلت من البرنامج — افتحي البرنامج على جهاز الاستقبال مرة واحدة وهو متصل بالنت')+'</div>')+
     (OT.length?'<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:10px"><b>➕ إضافة دكتور للنهاردة</b><p class="meta">لو دكتور مش في جدول النهاردة هييجي — للنهاردة بس، والجدول الأسبوعي زي ما هو.</p><div class="row" style="gap:6px;flex-wrap:wrap"><select id="aDr" class="grow">'+OT.map(function(d){ return '<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>'; }).join('')+'</select><input type="time" dir="ltr" id="aT" style="width:120px"><button class="btn sm" id="aGo">إضافة</button></div></div>':'')+'</div>';
   h+='<div class="card"><div class="row"><h2 class="grow" style="margin:0">🗓 جدول الأسبوع</h2></div>'+
@@ -520,7 +520,9 @@ function drawSet(){
   $('sNote').onclick=function(){ act({a:'deskset',kind:'note',d:{at:'',text:$('sTx').value}},function(){ toast('الرسالة ظهرت للعملاء ✓'); }); };
   $('sNoteX').onclick=function(){ act({a:'deskset',kind:'note',d:{}},function(){ toast('الرسالة اتشالت'); }); };
   [].forEach.call(document.querySelectorAll('[data-conf]'),function(c){ c.onchange=function(){ act({a:'deskset',kind:'conf',d:{dr:c.getAttribute('data-conf'),on:c.checked?1:0}},function(){ toast('اتحفظ ✓'); }); }; });
-  [].forEach.call(document.querySelectorAll('[data-sorry]'),function(c){ c.onchange=function(){ var on=c.checked; if(on && !confirm('الدكتور معتذر النهاردة؟ الحجز عنده هيقفل للنهاردة.')){ c.checked=false; return; } act({a:'deskset',kind:'sorry',d:{dr:c.getAttribute('data-sorry'),on:on?1:0}},function(){ toast('اتحفظ ✓'); }); }; });
+  [].forEach.call(document.querySelectorAll('[data-sorry]'),function(c){ c.onchange=function(){ var on=c.checked; if(on && !confirm('الدكتور معتذر النهاردة؟ الحجز عنده هيقفل للنهاردة.')){ c.checked=false; return; } var msg=''; if(on){ msg=prompt('جملة تظهر للناس مكان «اعتذر النهاردة» (اختياري — سيبيها فاضية للجملة العادية):\nمثلًا: الكشف اتنقل ليوم الثلاثاء','')||''; }   /* (٢٦ ديسمبر) جملة الاعتذار */
+    act({a:'deskset',kind:'sorry',d:{dr:c.getAttribute('data-sorry'),on:on?1:0,msg:msg}},function(){ var dd=docOf(c.getAttribute('data-sorry')); if(dd){ dd.sorry=on?'1':''; dd.smsg=on? msg.trim() : ''; } toast('اتحفظ ✓'); if(typeof drawSet==='function') drawSet(); }); }; });
+  [].forEach.call(document.querySelectorAll('[data-smsg]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-smsg'), d=docOf(id); var v=prompt('جملة الاعتذار اللي تظهر للناس (فاضية = «اعتذر النهاردة»):',(d&&d.smsg)||''); if(v===null) return; b.disabled=true; act({a:'deskset',kind:'smsg',d:{dr:id,msg:v}},function(){ if(d) d.smsg=String(v).trim(); toast('اتحفظ ✓'); drawSet(); },function(){ b.disabled=false; }); }; });
   var setToday=function(id,v,msg){ act({a:'deskset',kind:'today',d:{dr:id,v:v}},function(){ toast(msg); }); };
   [].forEach.call(document.querySelectorAll('[data-tsave]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-tsave'), v=$('tt'+id).value; if(!v){ toast('اكتبي المعاد',1); return; } setToday(id,v,'معاد النهاردة اتعدّل ✓'); }; });
   [].forEach.call(document.querySelectorAll('[data-toff]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-toff'), d=docOf(id), n=d&&+d.todN||0;   /* (٢٦ ديسمبر) */
@@ -634,7 +636,7 @@ function schedPaper_(o){
     var fd=r.sorry?';opacity:.45':'', pdB=r.pend?(dark?';background:#3a2a10;border-color:#f59e0b':';background:#fff3dc;border-color:#f59e0b'):'', oC=DRF?';order:2':'', oD=DRF?';order:1':'';
     return '<div style="'+G+';margin-bottom:6px">'+
       '<div class="scell" style="'+cell+fd+oC+';display:flex;align-items:center;gap:8px;padding:6px 8px"><div style="flex:0 0 44px;display:flex;justify-content:center">'+ico3d_(sz(o.spec(clinic+' '+(r.spec||''),ICO),42),ICO)+'</div><b class="sfit" '+fb(16.5)+'line-height:1.35">'+o.esc(clinic)+'</b></div>'+
-      '<div class="scell" style="'+cell+fd+pdB+oD+';padding:6px 12px;display:flex;flex-direction:column;justify-content:center;text-align:center"><b class="sfit" '+fb(19)+'line-height:1.3">'+o.esc(r.name)+'</b>'+(sub?'<div class="sfit" '+fb(14.5)+'color:'+SUB+';line-height:1.35;margin-top:1px">'+o.esc(sub)+'</div>':'')+(r.pend?'<div class="sfit" '+fb(13.5)+'color:#b45309;font-weight:700;margin-top:2px">⏳ في انتظار تأكيد حضور الدكتور</div>':'')+'</div>'+
+      '<div class="scell" style="'+cell+(r.smsg?'':fd)+pdB+oD+';padding:6px 12px;display:flex;flex-direction:column;justify-content:center;text-align:center"><b class="sfit" '+fb(19)+'line-height:1.3'+(r.smsg?';opacity:.45':'')+'">'+o.esc(r.name)+'</b>'+(sub?'<div class="sfit" '+fb(14.5)+'color:'+SUB+';line-height:1.35;margin-top:1px'+(r.smsg?';opacity:.45':'')+'">'+o.esc(sub)+'</div>':'')+(r.smsg?'<div class="sfit" '+fb(13.5)+'color:#c0392b;font-weight:700;margin-top:3px;line-height:1.3">'+o.esc(r.smsg)+'</div>':'')+(r.pend?'<div class="sfit" '+fb(13.5)+'color:#b45309;font-weight:700;margin-top:2px">⏳ في انتظار تأكيد حضور الدكتور</div>':'')+'</div>'+
       (r.sorry? '<div class="scell" style="'+cell+';order:3;background:#fdecea;border-color:#e6a1a1;text-shadow:none;display:flex;align-items:center;justify-content:center;padding:6px"><b class="sfit" '+fb(19)+'color:#c0392b">'+o.esc(r.sorryTxt||'اعتذر النهاردة')+'</b></div></div>' :
       '<div class="scell" style="'+cell+';order:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px"><div style="text-align:center;line-height:1.15"><b class="sfit" '+fb(24)+'">'+o.esc(t[0])+'</b><div class="sfit" '+fb(15)+'font-weight:700;color:'+ICO+'">'+t[1]+'</div></div>'+'<span style="flex:0 0 auto;display:inline-flex;width:36px;height:36px">'+ico3d_(sz(o.clock(ICO),36),ICO,dark?'#2a2a2a':'#fffdf5')+'</span>'+'</div></div>'); }).join('')
     : '<div style="'+cell+';text-align:center;color:'+SUB+';padding:14px">مفيش دكاترة ليهم مواعيد اليوم ده</div>';
@@ -696,7 +698,7 @@ function qrImg(){
 }
 function schedSheetHtml(nx){
   var t=(nx && ST.nd)? ST.nd : ST.today, dd=new Date(t+'T12:00:00'), c=ST.cl||{}, notes=(ST.schednotes&&ST.schednotes.length)? ST.schednotes : SCHED_NOTES_DEF;
-  var rows=ST.docs.filter(function(d){ return nx? d.tmrT : d.todayT; }).map(function(d){ var tt=nx? d.tmrT : d.todayT; return {name:d.name,spec:d.spec||'',desc:d.desc||'',t1:String(tt).split('-')[0],sorry:nx? d.nst==='no' : !!d.sorry,pend:nx? d.nst==='wt' : !!d.pend,sorryTxt:nx?'اعتذر':'اعتذر النهاردة'}; })   /* المعتذر يفضل في الجدول بس يتعلّم وينزل آخره */
+  var rows=ST.docs.filter(function(d){ return nx? d.tmrT : d.todayT; }).map(function(d){ var tt=nx? d.tmrT : d.todayT; return {name:d.name,spec:d.spec||'',desc:d.desc||'',t1:String(tt).split('-')[0],sorry:nx? d.nst==='no' : !!d.sorry,pend:nx? d.nst==='wt' : !!d.pend,sorryTxt:nx?'اعتذر':'اعتذر النهاردة',smsg:nx?'':(d.sorry? (d.smsg||'') : '')}; })   /* المعتذر يفضل في الجدول بس يتعلّم وينزل آخره */
     .sort(function(a,b){ return ((a.sorry?1:0)-(b.sorry?1:0)) || String(a.t1).localeCompare(String(b.t1)); });
   return schedPaper_({dark:ST.schedtheme==='dark', fz:ST.schedfz||1, ord:ST.schedord||'', qrsec:ST.schedqr!==0, c:c, url:bookUrl(), rows:rows, notes:notes, dateTxt:DAY_AR[dd.getDay()]+' الموافق '+dd.getDate()+'/'+(dd.getMonth()+1)+'/'+dd.getFullYear(), logo:$('logo').src,
     spec:specSvg, clock:clockSvg, qr:qrSvg, esc:esc, font:'Ar,Tahoma'});
@@ -746,7 +748,7 @@ function remPend(){ if(!ST || !ST.centre || (ST.rules && !+ST.rules.drconf && ST
   return (ST.docs||[]).filter(function(d){ return d.todayT && !d.todOff && !d.conf && !d.sorry && !d.arr; }); }
 function remCheck(force){ var L=remPend(), ov=$('remOv');
   if(ov){ if(!L.length) ov.remove(); else remShow(L); return; }   /* مفتوحة: تتحدّث بالحالة الجديدة */
-  if(!L.length || ov) return; if(!force && Date.now()-REM_LAST < 2*3600*1000) return; REM_LAST=Date.now(); remShow(L); }
+  if(!L.length || ov) return; if(force!==2 && Date.now()-REM_LAST < 2*3600*1000) return;   /* (٢٦ ديسمبر) بيظهر من نفسه أول فتح بس، وبعد «بعدين» يرجع بعد ساعتين — أي تعديل تاني بيحدّثه لو مفتوح بس */ REM_LAST=Date.now(); remShow(L); }
 function remShow(L){ var ov=$('remOv'); if(!ov){ ov=document.createElement('div'); ov.id='remOv'; ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center'; document.body.appendChild(ov); }
   ov.innerHTML='<div class="card" style="width:100%;max-width:560px;max-height:85vh;overflow:auto;margin:0;border-radius:18px 18px 0 0"><h2 style="margin-top:0">⏳ دكاترة لسه حضورهم ما اتأكدش النهارده</h2><p class="meta">حدّدي لكل دكتور. التنبيه ده هيرجع كل ساعتين لحد ما كلهم يتحددوا.</p>'+
     L.map(function(d){ return '<div style="border-top:1px dashed var(--line);padding:8px 0"><b>'+esc(d.name)+'</b> <span class="meta">'+(d.todayT?'معاده '+hm(d.todayT):'')+(d.todN?' · حاجز '+d.todN:'')+'</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm ok" data-rmc="'+esc(d.id)+'">✅ مؤكَّد</button><button class="btn sm" data-rms="'+esc(d.id)+'">❌ معتذر</button><button class="btn sm ghost" data-rmo="'+esc(d.id)+'">🗑 شيل من النهارده</button></div></div>'; }).join('')+
@@ -766,7 +768,8 @@ function apply(d){
     var fresh=0; d.req.forEach(function(r){ if(!SEEN[r.id]){ SEEN[r.id]=1; if(!FIRST) fresh++; } });
     var first=FIRST; ST=d; DAY=d.day; if(fresh && !d.pc) notify(fresh); FIRST=false; setTimeout(function(){ try{ remCheck(first? 2 : 0); }catch(e){} },800);
     if(V==='new' && $('nPh')) { var n=d.req.length; $('nreq').textContent=n; $('nreq').classList.toggle('hide',!n); return; }   /* ما نمسحش الفورم وهي بتكتب */
-    show();
+    if(editBusy()){ PENDSHOW=1; return; }   /* (٢٦ ديسمبر) السكرتيرة بتعدّل معاد/خانة — التحديث التلقائي مايقفلش اللي بتعمله */
+    PENDSHOW=0; show();
 }
 $('rf').onclick=function(){ load(1); };
 document.addEventListener('click',function(e){ if(e.target && e.target.id==='fcmGo') fcmEnable(); });
@@ -785,6 +788,86 @@ show(); if(TOK) load(); loop();
 var DP=null; window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); DP=e; $('install').classList.remove('hide'); });
 $('install').onclick=function(){ if(!DP) return; DP.prompt(); DP.userChoice.then(function(){ $('install').classList.add('hide'); DP=null; }); };
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
+})();
+
+/* (٢٦ ديسمبر) خانات التاريخ: الكتابة الأصلية بتاعة ويندوز بتطلع مقلوبة («ةنس/رهش/موي») — بنخفيها ونكتب التاريخ بالعربي فوقها (يوم + تاريخ) */
+(function(){
+  var DN=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'], MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var st=document.createElement('style'); st.textContent='input.dfx::-webkit-datetime-edit{opacity:0}input.dfx{color:transparent!important;direction:ltr!important}.dfxL{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap;direction:rtl;font-size:15px;z-index:1}.dfxL.e{color:#9aa0a8}';
+  (document.head||document.documentElement).appendChild(st);
+  function txt(v){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||''); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3],12); return DN[d.getDay()]+' '+(+m[3])+' '+MN[+m[2]-1]+' '+m[1]; }
+  function pos(i){ var L=i.__dfL; if(!L) return; if(!i.isConnected){ L.remove(); return; }
+    var p=i.offsetParent; if(!i.offsetWidth || !p){ L.style.display='none'; return; } if(L.parentNode!==p) p.appendChild(L);
+    var r=i.getBoundingClientRect(), pr=p.getBoundingClientRect(), cs=getComputedStyle(i);
+    L.style.display='flex'; L.style.top=(r.top-pr.top+p.scrollTop+1)+'px'; L.style.height=(r.height-2)+'px';
+    var pl=parseFloat(cs.paddingLeft)||8; L.style.left=(r.left-pr.left+pl)+'px'; L.style.width=Math.max(0,r.width-pl-34)+'px'; L.style.lineHeight=(r.height-2)+'px';
+    var t=txt(i.value); var tx=t||'اختار التاريخ', cn='dfxL'+(t?'':' e'); if(L.textContent!==tx) L.textContent=tx; if(L.className!==cn) L.className=cn; L.style.fontSize=cs.fontSize; L.style.fontFamily=cs.fontFamily; 
+  }
+  function wire(i){ if(i.__dfL) return; i.classList.add('dfx'); var L=document.createElement('span'); L.className='dfxL'; i.__dfL=L;
+    var p=i.offsetParent||i.parentNode; if(p && p!==document.body && getComputedStyle(p).position==='static') p.style.position='relative';
+    var up=function(){ pos(i); }; i.addEventListener('input',up); i.addEventListener('change',up); i.addEventListener('focus',up);
+    i.addEventListener('click',function(){ try{ if(i.showPicker) i.showPicker(); }catch(e){} });
+    try{ new ResizeObserver(up).observe(i); }catch(e){} setTimeout(up,0); setTimeout(up,300); }
+  function scan(){ var A=document.querySelectorAll('input[type=date]'); for(var k=0;k<A.length;k++){ wire(A[k]); pos(A[k]); } }
+  /* لو الكود غيّر القيمة من غير حدث (i.value=...) */
+  var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  if(D && D.set) Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,get:D.get,set:function(v){ D.set.call(this,v); if(this.__dfL) pos(this); }});
+  var go=function(){ scan(); try{ new MutationObserver(function(R){ for(var j=0;j<R.length;j++){ var r=R[j], t=r.target; if(t && t.classList && t.classList.contains('dfxL')) continue; var an=r.addedNodes, ok=false; for(var q=0;q<an.length;q++){ if(!(an[q].classList && an[q].classList.contains('dfxL'))) ok=true; } if(ok||r.removedNodes.length){ scan(); return; } } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} window.addEventListener('resize',scan); window.addEventListener('scroll',scan,true); };
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
+  window.dfxScan=scan;
+})();
+
+/* (٢٦ ديسمبر) (١) زرار مسح ✕ أحمر صغير: مخفي، وبيظهر بس في الخانة اللي المؤشر فيها لو فيها كتابة (الخانات المقفولة واللي ليها زرار مسح أصلًا ملهاش)
+   (٢) خانات الفلوس: أول ما الكارت يتفتح، أي خانة فلوس مكتوب فيها ٠ بتبقى فاضية (٠ قدام ٣٠٠ = ٣٠٠٠) */
+(function(){
+  var b=document.createElement('button'); b.type='button'; b.id='inClr'; b.tabIndex=-1; b.textContent='✕'; b.title='امسح';
+  b.style.cssText='position:fixed;z-index:2147483000;width:18px;height:18px;border-radius:50%;border:0;background:#dc2626;color:#fff;font:bold 11px/18px Arial,sans-serif;padding:0;margin:0;cursor:pointer;display:none;box-shadow:0 1px 3px rgba(0,0,0,.3)';
+  var cur=null, TY=['text','number','tel','email'];
+  function hasOwnClr(i){ var n=i.nextElementSibling; if(n && /^(×|✕|x)$|مسح/.test((n.textContent||'').trim())) return true; var p=i.parentNode; if(p && p.children.length<=3){ var bs=p.querySelectorAll('button'); for(var k=0;k<bs.length;k++) if(/مسح/.test(bs[k].textContent||'')) return true; } return false; }
+  function ok(i){ if(!i||i.tagName!=='INPUT') return false; var t=(i.getAttribute('type')||'text').toLowerCase(); if(TY.indexOf(t)<0) return false;
+    if(i.readOnly||i.disabled||i.hasAttribute('data-noclr')) return false; if(i.__oc==null) i.__oc=hasOwnClr(i); return !i.__oc; }
+  function pos(){ if(!cur||document.activeElement!==cur||!ok(cur)||cur.value===''||!cur.offsetWidth){ b.style.display='none'; return; }
+    var r=cur.getBoundingClientRect(), cs=getComputedStyle(cur), rtl=cs.direction==='rtl', ta=cs.textAlign;
+    var left=(rtl||ta==='right'||ta==='end'&&!rtl)? r.left+7 : r.right-25;   /* الناحية الفاضية من الخانة */
+    b.style.left=left+'px'; b.style.top=(r.top+(r.height-18)/2)+'px'; b.style.display='block'; }
+  document.addEventListener('focusin',function(e){ cur=e.target; pos(); });
+  document.addEventListener('focusout',function(){ setTimeout(pos,0); });
+  document.addEventListener('input',function(e){ if(e.target===cur) pos(); },true);
+  window.addEventListener('scroll',function(){ pos(); },true); window.addEventListener('resize',pos);
+  b.addEventListener('mousedown',function(e){ e.preventDefault(); e.stopPropagation(); if(!cur) return; cur.value=''; cur.dispatchEvent(new Event('input',{bubbles:true})); cur.dispatchEvent(new Event('change',{bubbles:true})); try{ cur.focus(); }catch(x){} pos(); });
+  /* خانات الفلوس (في نوافذ الدفع والتسجيل): ٠ أول ما تتعرض = فاضية */
+  function z0(){ var A=document.querySelectorAll('#modal input[inputmode=decimal],#regWrap input[inputmode=decimal],#famBody input[inputmode=decimal],input.amglow,input.paidglow'); for(var k=0;k<A.length;k++){ var i=A[k]; if(i.__z0) continue; i.__z0=1; if(i.hasAttribute('data-keep0')) continue; if(/^\s*[0٠]+([.,][0٠]+)?\s*$/.test(i.value)) i.value=''; } }
+  var go=function(){ document.body.appendChild(b); z0(); try{ new MutationObserver(function(R){ for(var j=0;j<R.length;j++) if(R[j].addedNodes.length){ z0(); pos(); return; } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} };
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
+  window.z0Scan=z0;
+})();
+
+/* (٢٦ ديسمبر) (١) التحديث التلقائي (كل ١٠ ثواني) كان بيرسم الشاشة من جديد فنافذة الوقت تقفل وهي بتختار — دلوقتي بيستنى لحد ما تخلص
+   (٢) خانة الوقت بقت واضحة: الساعة + الدقيقة + صباحًا/مساءً */
+var PENDSHOW=0, EDIT_AT=0;
+function editBusy(){ var a=document.activeElement; if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.id!=='nPh') return true; return EDIT_AT && Date.now()-EDIT_AT<90000; }
+document.addEventListener('change',function(e){ if(e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) EDIT_AT=Date.now(); },true);
+document.addEventListener('input',function(e){ if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) EDIT_AT=Date.now(); },true);
+document.addEventListener('click',function(e){ var b=e.target && e.target.closest && e.target.closest('button'); if(b){ EDIT_AT=0; if(PENDSHOW) setTimeout(function(){ if(PENDSHOW && !editBusy()){ PENDSHOW=0; try{ show(); }catch(x){} } },1500); } },true);
+setInterval(function(){ if(PENDSHOW && !editBusy()){ PENDSHOW=0; try{ show(); }catch(x){} } },3000);
+(function(){
+  function opt(v,t,sel){ return '<option value="'+v+'"'+(sel?' selected':'')+'>'+t+'</option>'; }
+  function wire(i){ if(i.__tm) return; i.__tm=1; var m=/^(\d\d):(\d\d)/.exec(i.value||''), H=m? +m[1] : -1, M=m? +m[2] : -1;
+    var h12=H<0? '' : String(H%12||12), ap=H<0? '' : (H<12?'am':'pm'), mins=[]; for(var k=0;k<60;k+=5) mins.push(k); if(M>=0 && mins.indexOf(M)<0){ mins.push(M); mins.sort(function(a,b){return a-b;}); }
+    var w=document.createElement('span'); w.className='tmw'; w.style.cssText='display:inline-flex;gap:4px;align-items:center;direction:rtl';
+    var st='font-size:16px;padding:6px 4px;border:1px solid #cbbf9f;border-radius:8px;background:#fff';
+    var hs='<select class="tmh" style="'+st+'">'+opt('','الساعة',h12==='')+[12,1,2,3,4,5,6,7,8,9,10,11].map(function(h){ return opt(String(h),String(h),String(h)===h12); }).join('')+'</select>';
+    var ms='<select class="tmm" style="'+st+'">'+opt('','الدقيقة',M<0)+mins.map(function(k){ var t=(k<10?'0':'')+k; return opt(t,t,k===M); }).join('')+'</select>';
+    var as='<select class="tma" style="'+st+'">'+opt('','ص / م',ap==='')+opt('am','صباحًا',ap==='am')+opt('pm','مساءً',ap==='pm')+'</select>';
+    w.innerHTML=hs+'<b>:</b>'+ms+as; i.style.display='none'; i.parentNode.insertBefore(w,i.nextSibling);
+    var sync=function(){ var h=w.querySelector('.tmh').value, mm=w.querySelector('.tmm').value, a=w.querySelector('.tma').value;
+      if(h && !mm){ w.querySelector('.tmm').value='00'; mm='00'; } if(h && !a){ a=(+h>=7 && +h<=11)? 'am' : 'pm'; w.querySelector('.tma').value=a; }
+      if(!h){ i.value=''; } else { var hh=(+h)%12+(a==='pm'?12:0); i.value=(hh<10?'0':'')+hh+':'+mm; }
+      i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); };
+    [].forEach.call(w.querySelectorAll('select'),function(x){ x.onchange=sync; }); }
+  function scan(){ [].forEach.call(document.querySelectorAll('input[type=time]'),wire); }
+  var go=function(){ scan(); try{ new MutationObserver(function(R){ for(var j=0;j<R.length;j++) if(R[j].addedNodes.length){ scan(); return; } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} };
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
 })();
 </script>
 </body>

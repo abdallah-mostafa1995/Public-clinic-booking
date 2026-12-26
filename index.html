@@ -303,7 +303,7 @@ if(!EXEC){ $('main').innerHTML='<div class="done"><div class="ic">🔗</div><b>�
 var VID=''; try{ VID=localStorage.getItem('rvid')||''; }catch(e){}
 if(!/^[a-z0-9]{6,24}$/.test(VID)){ VID=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,20); try{ localStorage.setItem('rvid',VID); }catch(e){} }
 function vping(){ if(document.hidden) return; call({a:'vping',vid:VID},function(){}); }
-vping(); setInterval(vping,10000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) vping(); });
+setTimeout(vping,3000);   /* (٢٦ ديسمبر) نبضة واحدة بس بعد ما الصفحة تفتح (عدد زوار اليوم) — النبض المتكرر اتلغى عشان كان بيقفل الشيت ويأخّر الحجز وقت الزحمة */
 var INFO_PEND=null;
 function typing(){ var a=document.activeElement; return !!(a && $('main') && $('main').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
 var LIVEINFO=autoRefresh({ every:60000,
@@ -427,7 +427,7 @@ function clockSvgD(col){ col=col||'#F3CD33';
 
 /* «قفل الحجز عند كل دكتور في معاده»: الدكتور موجود النهارده، بس الحجز أونلاين معاه خلص */
 function drById(id){ var L=(INFO&&INFO.docs)||[]; for(var i=0;i<L.length;i++) if(String(L[i].id)===String(id)) return L[i]; return null; }
-function sorryNote(x){ var ph=(INFO&&INFO.cl&&INFO.cl.phone)||''; cutNote(x,'🙏','<b>'+esc(x.name)+'</b> اعتذر '+(INFO&&INFO.wd&&INFO.wd.nxt?'بكرة':'النهاردة')+'.<br>اختار دكتور تاني'+(ph?' أو اتصل بينا على<br><a href="tel:'+esc(ph)+'" dir="ltr" style="font-weight:800;font-size:17px;color:#9a7a12">'+esc(ph)+'</a>':''),'الدكتور اعتذر'); }
+function sorryNote(x){ var ph=(INFO&&INFO.cl&&INFO.cl.phone)||''; cutNote(x,'🙏','<b>'+esc(x.name)+'</b> اعتذر '+(INFO&&INFO.wd&&INFO.wd.nxt?'بكرة':'النهاردة')+'.'+(x.smsg?'<br><b style="color:#c0392b">'+esc(x.smsg)+'</b>':'')+'<br>اختار دكتور تاني'+(ph?' أو اتصل بينا على<br><a href="tel:'+esc(ph)+'" dir="ltr" style="font-weight:800;font-size:17px;color:#9a7a12">'+esc(ph)+'</a>':''),'الدكتور اعتذر'); }
 function pendNote(x){ var ph=(INFO&&INFO.cl&&INFO.cl.phone)||''; cutNote(x,'⏳','<b>'+esc(x.name)+'</b> في جدول '+(INFO&&INFO.wd&&INFO.wd.nxt?'بكرة':'النهاردة')+'، ولسه في انتظار تأكيد حضور الدكتور.<br>الحجز عنده هيفتح أول ما يتأكد — جرّب تاني بعد شوية'+(ph?' أو اتصل بينا على<br><a href="tel:'+esc(ph)+'" dir="ltr" style="font-weight:800;font-size:17px;color:#9a7a12">'+esc(ph)+'</a>':''),'في انتظار تأكيد حضور الدكتور'); }
 function cutNote(x,ic,body,ttl){ var ph=(INFO&&INFO.cl&&INFO.cl.phone)||'', old=document.getElementById('cutOv'); if(old) old.remove();
   var o=document.createElement('div'); o.id='cutOv'; o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
@@ -451,7 +451,7 @@ function drTableHtml(ld){
   return '<div class="drt"><div class="drt-h"><span>العيادة</span><span>الطبيب</span><span>الموعد</span></div>'+ld.map(function(x){
     if(x.sorry) return '<div class="drt-r drt-sor" data-dr="'+x.id+'" role="button" tabindex="0" style="opacity:.75">'+
       '<div class="drt-c"><i>'+ico3d_(specSvgD((x.desc||'')+' '+(x.spec||''),'#B08A1E'),'#B08A1E')+'</i><b>'+esc(x.desc||x.spec||'')+'</b></div>'+
-      '<div class="drt-d"><b style="text-decoration:line-through;text-decoration-thickness:2px">'+esc(x.name)+'</b>'+(x.desc&&x.spec&&x.desc!==x.spec?'<small>'+esc(x.spec)+'</small>':'')+'</div>'+
+      '<div class="drt-d"><b style="text-decoration:line-through;text-decoration-thickness:2px">'+esc(x.name)+'</b>'+(x.desc&&x.spec&&x.desc!==x.spec?'<small>'+esc(x.spec)+'</small>':'')+(x.smsg?'<small style="color:#c0392b;font-weight:700;opacity:1">'+esc(x.smsg)+'</small>':'')+'</div>'+
       '<div class="drt-t" style="background:#fdecea;color:#c0392b"><b style="font-size:16px">اعتذر</b></div></div>';   /* المعتذر: اسمه بخط عليه ومكان المعاد «اعتذر» */
     if(x.pend && !x.todayT){ var tp=x.pendT? t12(String(x.pendT).split('-')[0]) : null, PST='background:repeating-linear-gradient(45deg,#fff8e6 0 8px,#fff2d6 8px 16px)';
       return '<div class="drt-r drt-pend" data-dr="'+x.id+'" role="button" tabindex="0">'+
@@ -1136,7 +1136,7 @@ function draw(){
     if(specs.length>1) h+='<div class="spwrap"><span class="spico">🩺</span><select id="spSel" class="spsel"><option value="">كل التخصصات ('+INFO.docs.length+')</option>'+specs.map(function(sp){ return '<option value="'+esc(sp)+'"'+(sf===sp?' selected':'')+'>'+esc(sp)+' ('+cnt[sp]+')</option>'; }).join('')+'</select></div>';
     if(INFO.drstyle==='table') h+=drTableHtml(ld);
     else h+='<div class="opts" style="margin-top:8px">'+ld.map(function(x){
-      if(x.sorry) return '<div class="opt drsor" data-dr="'+x.id+'"><b style="text-decoration:line-through;opacity:.6">'+esc(x.name)+'</b>'+(x.spec?'<small>'+esc(x.spec)+'</small>':'')+'<small class="tdy" style="color:#c0392b">اعتذر</small></div>';
+      if(x.sorry) return '<div class="opt drsor" data-dr="'+x.id+'"><b style="text-decoration:line-through;opacity:.6">'+esc(x.name)+'</b>'+(x.spec?'<small>'+esc(x.spec)+'</small>':'')+'<small class="tdy" style="color:#c0392b">اعتذر</small>'+(x.smsg?'<small style="color:#c0392b">'+esc(x.smsg)+'</small>':'')+'</div>';
       if(x.pend && !x.todayT) return '<div class="opt drpend" data-dr="'+x.id+'" style="background:repeating-linear-gradient(45deg,#fff8e6 0 8px,#fff2d6 8px 16px)"><b>'+esc(x.name)+'</b>'+(x.spec?'<small>'+esc(x.spec)+'</small>':'')+'<small class="tdy" style="color:#92400e">⏳ في انتظار تأكيد حضور الدكتور</small></div>';
       var tt=x.cut? '<small class="tdy" style="color:#6b6b6b">🔒 الحجز أونلاين خلص النهاردة</small>' : x.todayT? '<small class="tdy">'+dayWord()+' الساعة '+tstart(x.todayT)+'</small>' : '<small class="meta">مواعيد قادمة</small>';
       return '<div class="opt'+(String(x.id)===String(PICK.dr)?' on':'')+'" data-dr="'+x.id+'"><b>'+esc(x.name)+'</b>'+(x.spec?'<small>'+esc(x.spec)+'</small>':'')+tt+(x.pend?'<small style="color:#b45309;font-weight:700">⏳ لسه ما أكدش حضوره</small>':'')+'</div>';
@@ -1405,7 +1405,7 @@ function trCard(x){
     if(st==='اتأكد' && SHQ && x.live){ head+=liveBox(x.live, x.num, x.sex); if(SHR && x.live.room) head+=roomBlock(x); return head; }
     if(st==='اتأكد' && SHR && x.live && x.live.room) head+=roomBlock(x);
     if(st==='اتأكد'){ var sc=x.live? tstart(x.live.sched) : '';
-      head+= (x.live && x.live.sorry)? '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',x.sex)+'</div>'
+      head+= (x.live && x.live.sorry)? '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',x.sex)+(x.live.smsg?'<br><b>'+esc(x.live.smsg)+'</b>':'')+'</div>'
         : (sc? '<div class="note" style="margin:0 0 10px">'+OM('dr_sched',x.sex,{'المعاد':sc})+'</div>' : ''); }
     return head; }
   if(st==='اتأكد' && x.live) head+= SHQ? liveBox(x.live, x.num, x.sex) : liveMini(x.live, x.sex);
@@ -1418,11 +1418,11 @@ function arrLine(v, sex){ var sc=tstart(v.sched);
   return v.left? OM('dr_left',sex) : v.arr? OM('dr_arr',sex,{'الساعة':hm(v.arr)}) : sc? OM('dr_wait_t',sex,{'المعاد':sc}) : OM('dr_wait',sex); }
 /* من غير رقم الدور: الدكتور وصل ولا لأ بس */
 function liveMini(v, sex){
-  if(v.sorry) return '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',sex)+'</div>';
+  if(v.sorry) return '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',sex)+(v.smsg?'<br><b>'+esc(v.smsg)+'</b>':'')+'</div>';
   return '<div class="note" style="margin:0 0 10px">'+arrLine(v,sex)+'</div>'; }
 function liveBox(v, num, sex){
   var rows=[], arrTxt, q=v.q, m=v.qm||{}, big='';
-  if(v.sorry){ return '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',sex)+'</div>'; }
+  if(v.sorry){ return '<div class="note" style="margin:0 0 10px">'+OM('dr_sorry',sex)+(v.smsg?'<br><b>'+esc(v.smsg)+'</b>':'')+'</div>'; }
   arrTxt=arrLine(v,sex);
   var schT=tstart(v.sched)||'';
   var ahead=function(h,a,s){ var t=h+a;
@@ -1554,6 +1554,58 @@ window.name4okOnline=name4okOnline; window.nameParts=nameParts;   /* للاخت�
   };
   if(ios) show();                                          /* آيفون: مفيش زرار تلقائي، بنعرض الشرح */
   else setTimeout(function(){ if(!evt) show(); },4000);   /* لو المتصفح ما بعتش طلب التثبيت، بنعرض الشرح اليدوي */
+})();
+
+/* (٢٦ ديسمبر) خانات التاريخ: الكتابة الأصلية بتاعة ويندوز بتطلع مقلوبة («ةنس/رهش/موي») — بنخفيها ونكتب التاريخ بالعربي فوقها (يوم + تاريخ) */
+(function(){
+  var DN=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'], MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var st=document.createElement('style'); st.textContent='input.dfx::-webkit-datetime-edit{opacity:0}input.dfx{color:transparent!important;direction:ltr!important}.dfxL{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap;direction:rtl;font-size:15px;z-index:1}.dfxL.e{color:#9aa0a8}';
+  (document.head||document.documentElement).appendChild(st);
+  function txt(v){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||''); if(!m) return ''; var d=new Date(+m[1],+m[2]-1,+m[3],12); return DN[d.getDay()]+' '+(+m[3])+' '+MN[+m[2]-1]+' '+m[1]; }
+  function pos(i){ var L=i.__dfL; if(!L) return; if(!i.isConnected){ L.remove(); return; }
+    var p=i.offsetParent; if(!i.offsetWidth || !p){ L.style.display='none'; return; } if(L.parentNode!==p) p.appendChild(L);
+    var r=i.getBoundingClientRect(), pr=p.getBoundingClientRect(), cs=getComputedStyle(i);
+    L.style.display='flex'; L.style.top=(r.top-pr.top+p.scrollTop+1)+'px'; L.style.height=(r.height-2)+'px';
+    var pl=parseFloat(cs.paddingLeft)||8; L.style.left=(r.left-pr.left+pl)+'px'; L.style.width=Math.max(0,r.width-pl-34)+'px'; L.style.lineHeight=(r.height-2)+'px';
+    var t=txt(i.value); var tx=t||'اختار التاريخ', cn='dfxL'+(t?'':' e'); if(L.textContent!==tx) L.textContent=tx; if(L.className!==cn) L.className=cn; L.style.fontSize=cs.fontSize; L.style.fontFamily=cs.fontFamily; 
+  }
+  function wire(i){ if(i.__dfL) return; i.classList.add('dfx'); var L=document.createElement('span'); L.className='dfxL'; i.__dfL=L;
+    var p=i.offsetParent||i.parentNode; if(p && p!==document.body && getComputedStyle(p).position==='static') p.style.position='relative';
+    var up=function(){ pos(i); }; i.addEventListener('input',up); i.addEventListener('change',up); i.addEventListener('focus',up);
+    i.addEventListener('click',function(){ try{ if(i.showPicker) i.showPicker(); }catch(e){} });
+    try{ new ResizeObserver(up).observe(i); }catch(e){} setTimeout(up,0); setTimeout(up,300); }
+  function scan(){ var A=document.querySelectorAll('input[type=date]'); for(var k=0;k<A.length;k++){ wire(A[k]); pos(A[k]); } }
+  /* لو الكود غيّر القيمة من غير حدث (i.value=...) */
+  var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  if(D && D.set) Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,get:D.get,set:function(v){ D.set.call(this,v); if(this.__dfL) pos(this); }});
+  var go=function(){ scan(); try{ new MutationObserver(function(R){ for(var j=0;j<R.length;j++){ var r=R[j], t=r.target; if(t && t.classList && t.classList.contains('dfxL')) continue; var an=r.addedNodes, ok=false; for(var q=0;q<an.length;q++){ if(!(an[q].classList && an[q].classList.contains('dfxL'))) ok=true; } if(ok||r.removedNodes.length){ scan(); return; } } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} window.addEventListener('resize',scan); window.addEventListener('scroll',scan,true); };
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
+  window.dfxScan=scan;
+})();
+
+/* (٢٦ ديسمبر) (١) زرار مسح ✕ أحمر صغير: مخفي، وبيظهر بس في الخانة اللي المؤشر فيها لو فيها كتابة (الخانات المقفولة واللي ليها زرار مسح أصلًا ملهاش)
+   (٢) خانات الفلوس: أول ما الكارت يتفتح، أي خانة فلوس مكتوب فيها ٠ بتبقى فاضية (٠ قدام ٣٠٠ = ٣٠٠٠) */
+(function(){
+  var b=document.createElement('button'); b.type='button'; b.id='inClr'; b.tabIndex=-1; b.textContent='✕'; b.title='امسح';
+  b.style.cssText='position:fixed;z-index:2147483000;width:18px;height:18px;border-radius:50%;border:0;background:#dc2626;color:#fff;font:bold 11px/18px Arial,sans-serif;padding:0;margin:0;cursor:pointer;display:none;box-shadow:0 1px 3px rgba(0,0,0,.3)';
+  var cur=null, TY=['text','number','tel','email'];
+  function hasOwnClr(i){ var n=i.nextElementSibling; if(n && /^(×|✕|x)$|مسح/.test((n.textContent||'').trim())) return true; var p=i.parentNode; if(p && p.children.length<=3){ var bs=p.querySelectorAll('button'); for(var k=0;k<bs.length;k++) if(/مسح/.test(bs[k].textContent||'')) return true; } return false; }
+  function ok(i){ if(!i||i.tagName!=='INPUT') return false; var t=(i.getAttribute('type')||'text').toLowerCase(); if(TY.indexOf(t)<0) return false;
+    if(i.readOnly||i.disabled||i.hasAttribute('data-noclr')) return false; if(i.__oc==null) i.__oc=hasOwnClr(i); return !i.__oc; }
+  function pos(){ if(!cur||document.activeElement!==cur||!ok(cur)||cur.value===''||!cur.offsetWidth){ b.style.display='none'; return; }
+    var r=cur.getBoundingClientRect(), cs=getComputedStyle(cur), rtl=cs.direction==='rtl', ta=cs.textAlign;
+    var left=(rtl||ta==='right'||ta==='end'&&!rtl)? r.left+7 : r.right-25;   /* الناحية الفاضية من الخانة */
+    b.style.left=left+'px'; b.style.top=(r.top+(r.height-18)/2)+'px'; b.style.display='block'; }
+  document.addEventListener('focusin',function(e){ cur=e.target; pos(); });
+  document.addEventListener('focusout',function(){ setTimeout(pos,0); });
+  document.addEventListener('input',function(e){ if(e.target===cur) pos(); },true);
+  window.addEventListener('scroll',function(){ pos(); },true); window.addEventListener('resize',pos);
+  b.addEventListener('mousedown',function(e){ e.preventDefault(); e.stopPropagation(); if(!cur) return; cur.value=''; cur.dispatchEvent(new Event('input',{bubbles:true})); cur.dispatchEvent(new Event('change',{bubbles:true})); try{ cur.focus(); }catch(x){} pos(); });
+  /* خانات الفلوس (في نوافذ الدفع والتسجيل): ٠ أول ما تتعرض = فاضية */
+  function z0(){ var A=document.querySelectorAll('#modal input[inputmode=decimal],#regWrap input[inputmode=decimal],#famBody input[inputmode=decimal],input.amglow,input.paidglow'); for(var k=0;k<A.length;k++){ var i=A[k]; if(i.__z0) continue; i.__z0=1; if(i.hasAttribute('data-keep0')) continue; if(/^\s*[0٠]+([.,][0٠]+)?\s*$/.test(i.value)) i.value=''; } }
+  var go=function(){ document.body.appendChild(b); z0(); try{ new MutationObserver(function(R){ for(var j=0;j<R.length;j++) if(R[j].addedNodes.length){ z0(); pos(); return; } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} };
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
+  window.z0Scan=z0;
 })();
 </script>
 
